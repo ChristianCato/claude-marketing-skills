@@ -32,74 +32,90 @@ Checked 16 December 2026 against each tool's own pages. Prices and setup steps c
 
 ---
 
+## Google setup, once for all three
+
+The Google Ads, Google Analytics and Search Console servers share one Google Cloud project and one sign-in. It takes about 15 minutes and costs nothing.
+
+**Why it's free:** the Google Ads API, the Analytics APIs and the Search Console API have no charge, only daily limits that normal use never reaches. Don't link a billing account to the project. A project with no billing account can't be charged for anything; if a Google screen asks for billing, stop.
+
+**Needs:** Python 3.11+, [pipx](https://pipx.pypa.io) and [uv](https://docs.astral.sh/uv/) (`python -m pip install --user pipx uv`), and the [gcloud CLI](https://cloud.google.com/sdk/docs/install) (`winget install Google.CloudSDK` on Windows).
+
+1. **Sign gcloud in** with the work Google account that has access to the ad accounts: `gcloud auth login`. The first time, accept the Google Cloud terms in the [console](https://console.cloud.google.com).
+2. **Create the project and switch the APIs on:**
+   ```
+   gcloud projects create PROJECT_ID --name="Claude marketing skills"
+   gcloud services enable googleads.googleapis.com analyticsadmin.googleapis.com analyticsdata.googleapis.com searchconsole.googleapis.com cloudresourcemanager.googleapis.com --project PROJECT_ID
+   ```
+3. **Create the OAuth client** in the console, under [Google Auth Platform](https://console.cloud.google.com/auth/overview):
+   - **Get started:** an app name, your email, audience **Internal** if the account is on Google Workspace, otherwise **External**.
+   - **Audience:** with External, add yourself under **Test users**.
+   - **Clients › Create client:** type **Desktop app**, then **Download JSON**. Keep the file out of every repo; `~/.claude/mcp/` is a good home.
+4. **Sign in once with all the read scopes:**
+   ```
+   gcloud auth application-default login --scopes=https://www.googleapis.com/auth/adwords,https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly,https://www.googleapis.com/auth/cloud-platform --client-id-file=PATH_TO_CLIENT_JSON
+   gcloud auth application-default set-quota-project PROJECT_ID
+   ```
+   Google says it hasn't verified the app; that's expected for your own app. The credentials are saved to `application_default_credentials.json` in the gcloud config folder (`%APPDATA%\gcloud` on Windows, `~/.config/gcloud` elsewhere).
+5. **Add the three servers** (sections below), then restart Claude Code.
+
+**Signing in again:** an External app left in "Testing" loses its sign-in after 7 days. When the servers start failing with an auth error, run the command in step 4 again. An Internal app, or a published one, doesn't expire.
+
+**Wrong browser profile?** gcloud opens the default browser. To use another Chrome profile, copy the link it prints into that profile.
+
 ## Google Ads MCP
 
 Google's own server ([googleads/google-ads-mcp](https://github.com/googleads/google-ads-mcp), Apache-2.0; [setup guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server)). Runs on your machine and queries the Google Ads API with GAQL.
-
-**Cost:** free. **Needs:** Python 3.11+, pipx, the gcloud CLI, and a Google Cloud project with the Google Ads API enabled.
 
 **What it can do:**
 - Read: `customers_list_accessible_customers`, `search_search` (any report: campaigns, search terms, auction insights, change history), `metadata_get_resource_metadata`.
 - Change: negative keywords and shared negative lists, labels, and assets (create, upload video). Each change is validated first and needs a second confirming call. It can't create or pause campaigns, or change budgets or bids.
 
-**Setup:**
-1. In Google Cloud, enable the [Google Ads API](https://console.cloud.google.com/apis/library/googleads.googleapis.com) and create an OAuth client of type "Desktop app". Download the JSON.
-2. Sign in and save credentials:
-   ```
-   gcloud auth application-default login --scopes=https://www.googleapis.com/auth/adwords,https://www.googleapis.com/auth/cloud-platform --client-id-file=PATH_TO_CLIENT_SECRET_JSON
-   ```
-3. Make it read-only. Create a file `google-ads-tools.yaml`:
-   ```yaml
-   namespaces:
-     customers: true
-     search: true
-     metadata: true
-     labels: false
-     assets: false
-     criteria: false
-   ```
-4. Add it to Claude Code (one line):
-   ```
-   claude mcp add google-ads-mcp --scope user -e GOOGLE_CLOUD_PROJECT=PROJECT_ID -e GOOGLE_APPLICATION_CREDENTIALS=PATH_TO_CREDENTIALS_JSON -e GOOGLE_ADS_LOGIN_CUSTOMER_ID=MANAGER_ID_NO_DASHES -e GOOGLE_ADS_MCP_TOOLS_CONFIG=PATH_TO/google-ads-tools.yaml -- pipx run --spec google-ads-mcp==0.0.6 google-ads-mcp
-   ```
+**Make it read-only.** Save this as `~/.claude/mcp/google-ads-tools.yaml`; with it, only the three read tools load:
+```yaml
+namespaces:
+  customers: true
+  search: true
+  metadata: true
+  labels: false
+  assets: false
+  criteria: false
+```
 
-**Access level:** Google retired developer tokens on 9 September 2026; access now depends on the Cloud project. A new project gets test access only. If calls fail with `CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`, apply for production access in the Google Ads API Center.
+**Add it:**
+```
+claude mcp add google-ads --scope user -e GOOGLE_CLOUD_PROJECT=PROJECT_ID -e GOOGLE_APPLICATION_CREDENTIALS=PATH_TO_application_default_credentials.json -e GOOGLE_ADS_MCP_TOOLS_CONFIG=PATH_TO/google-ads-tools.yaml -- pipx run --spec google-ads-mcp==0.0.6 google-ads-mcp
+```
+Add `-e GOOGLE_ADS_LOGIN_CUSTOMER_ID=MANAGER_ID` (10 digits, no dashes) to query client accounts through a manager account.
 
-**Risks:** the `adwords` scope can't be limited to read-only on Google's side, so the credentials file could change the account if used by other software. Keep it private. With the tools file above, Claude can only read.
+**Access level:** Google retired developer tokens on 9 September 2026; access now belongs to the Cloud project. A new project can list the accounts you can reach but only report on test accounts, with the error "only approved for use with test accounts". Apply for Explorer or Basic access for the project ([access levels](https://developers.google.com/google-ads/api/docs/api-policy/access-levels)). Applying is free.
+
+**Risks:** Google has no read-only Ads scope, so the credentials file could change an account if other software used it. Keep it private. With the tools file above, Claude can only read.
 
 ## Google Analytics MCP
 
 Google's own server ([googleanalytics/google-analytics-mcp](https://github.com/googleanalytics/google-analytics-mcp), Apache-2.0, marked experimental).
 
-**Cost:** free. **Needs:** pipx, gcloud, and the Analytics Admin API and Analytics Data API enabled in the Cloud project.
-
 **What it can do:** read account summaries, property details, key events, custom dimensions, and run reports, funnel reports and realtime reports. Write tools (annotations, custom dimensions, key events) only exist with `--allow-write` and the edit scope. Don't switch them on.
 
-**Setup:**
+**Add it:**
 ```
-gcloud auth application-default login --scopes https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform --client-id-file=YOUR_CLIENT_JSON_FILE
-```
-```
-claude mcp add analytics-mcp --scope user -e GOOGLE_APPLICATION_CREDENTIALS=PATH_TO_CREDENTIALS_JSON -e GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID -- pipx run analytics-mcp
+claude mcp add google-analytics --scope user -e GOOGLE_CLOUD_PROJECT=PROJECT_ID -e GOOGLE_APPLICATION_CREDENTIALS=PATH_TO_application_default_credentials.json -- pipx run analytics-mcp
 ```
 
-Both Google servers can share one credentials file if you sign in once with all three scopes.
+It only sees properties the signed-in Google account has been given access to in GA4. An empty account list means that login has no GA4 access yet; ask the property admin to add it as a Viewer.
 
 **Risks:** read-only scope; low. Reports can include revenue and, on some properties, user-level data; keep it out of anything that leaves the team.
 
 ## Search Console MCP
 
-There's no official Google server. The Search Console API itself is free. The suggested community server is [AminForou/mcp-gsc](https://github.com/AminForou/mcp-gsc) (MIT, runs locally). Read its code before installing, as with any community server.
+There's no official Google server. The Search Console API itself is free. The suggested community server is [AminForou/mcp-gsc](https://github.com/AminForou/mcp-gsc) (MIT, runs locally). Version 0.6.0 was read before recommending it; read the code again before upgrading, as with any community server.
 
-**Needs:** [uv](https://docs.astral.sh/uv/), the Search Console API enabled, and an OAuth "Desktop app" client.
+**What it can do:** search analytics by query, page, country and device, period comparisons, URL inspection, indexing issues, sitemaps. Its write tools (submit or delete sitemaps, add or delete sites) are listed but refuse to run unless `GSC_ALLOW_WRITE` or `GSC_ALLOW_DESTRUCTIVE` is set. Leave both unset.
 
-**What it can do:** search analytics by query, page, country and device, period comparisons, URL inspection, indexing issues, sitemaps. Write tools (submit or delete sitemaps, add or delete sites) are off unless `GSC_ALLOW_WRITE` or `GSC_ALLOW_DESTRUCTIVE` is set. Leave both unset.
-
-**Setup:**
+**Add it,** reusing the Google sign-in from above instead of its own browser login:
 ```
-claude mcp add gsc --scope user -e GSC_OAUTH_CLIENT_SECRETS_FILE=PATH_TO_CLIENT_SECRETS_JSON -- uvx mcp-search-console
+claude mcp add search-console --scope user -e GSC_SKIP_OAUTH=true -e GSC_CREDENTIALS_PATH=PATH_TO_application_default_credentials.json -- uvx mcp-search-console
 ```
-The first run opens a browser to sign in.
 
 **Risks:** read-only by default. Its optional SSE mode has no authentication; don't use it. The author sells a hosted version; the local one is enough.
 
@@ -118,7 +134,7 @@ claude mcp add --transport http exa https://mcp.exa.ai/mcp
 
 ## FFmpeg
 
-Already installed on this machine (9.0.2). Elsewhere: `winget install Gyan.FFmpeg` or `brew install ffmpeg`. Free and open source.
+Install with `winget install Gyan.FFmpeg` (Windows) or `brew install ffmpeg` (Mac). Free and open source.
 
 The Gyan full build includes the `whisper` filter for transcribing captions locally; it needs a free [whisper.cpp model file](https://github.com/ggml-org/whisper.cpp) (download `ggml-base.en.bin` once).
 
