@@ -1,3 +1,5 @@
+<img src="assets/mascot.svg" alt="The marketing analyst: a dark green tile in a waistcoat and amber tie, holding a report card with rising bars" width="150" align="right">
+
 # <img src="assets/logo.svg" alt="" width="40" align="top"> Claude marketing skills
 
 Claude Code skills for agency PPC, SEO and client work. They cover the jobs that come round every week: is each client on budget, what did broad match buy, what's wrong in this account, what should we bid on, what are competitors running, can this video be a Reel by this afternoon, and what goes in Friday's report.

@@ -94,6 +94,11 @@
   @media (max-width: 920px) { .hero, .install { grid-template-columns: 1fr; } .skills, .week { grid-template-columns: 1fr 1fr; } table.t td:first-child { width: auto; } .skill.start { grid-template-columns: 1fr; } .pace { transform: none; } nav .links a:not(.gh) { display: none; } }
   @media (max-width: 560px) { .skills, .week { grid-template-columns: 1fr; } table.t th, table.t td { padding: 12px; } .skill.start { grid-column: auto; } .pace { font-size: 13px; padding: 18px; } .pace .row { grid-template-columns: 1.2fr 1.4fr 44px 64px; gap: 8px; } .t-wide { display: block; overflow-x: auto; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* The mascot perches on the hero card */
+  .perch { position: relative; }
+  .mascot { position: absolute; width: 132px; top: -150px; right: 112px; z-index: 2; pointer-events: none; }
+  @media (max-width: 920px) { .mascot { width: 104px; top: -118px; } }
 </style>
 </head>
 <body>
@@ -119,12 +124,12 @@
         <a class="btn light" href="https://github.com/ChristianCato/claude-marketing-skills/blob/main/PLAYBOOK.md">Read the playbook</a>
       </div>
     </div>
-    <div class="pace" role="img" aria-label="A Monday pacing check for three made-up clients on day 20 of 30: Northline Google at 72 per cent, underspending; Northline Meta at 101 per cent, on track; Brightcare Google at 128 per cent, overspending.">
-      <div class="bar"><span>mkt-pacing</span><span>Day 20 of 30 · data to yesterday</span></div>
+    <div class="perch"><img class="mascot" src="assets/mascot.svg" alt="The marketing analyst: a dark green tile in a waistcoat and amber tie, holding a report card with rising bars" width="132" height="169"><div class="pace" role="img" aria-label="A Monday pacing check for three made-up clients on day 20 of 30: Northline Google at 72 per cent, underspending; Northline Meta at 101 per cent, on track; Brightcare Google at 128 per cent, overspending.">
+      <div class="bar"><span>mkt-pacing</span><span>Day 20 of 30</span></div>
       <div class="row head"><span>Client</span><span>Spend so far</span><span class="pct">Pace</span><span class="flag">Flag</span></div>
       <div id="pace-rows"></div>
-      <div class="note">The line marks where spend should be by today. Made-up clients.</div>
-    </div>
+      <div class="note">Data to yesterday. The line marks where spend should be by today. Made-up clients.</div>
+    </div></div>
   </header>
 </div>
 
