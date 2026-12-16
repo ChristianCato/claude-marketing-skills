@@ -1,0 +1,11 @@
+{
+  "name": "claude-marketing-skills",
+  "owner": { "name": "Christian Cato" },
+  "plugins": [
+    {
+      "name": "marketing-skills",
+      "source": "./",
+      "description": "Nine skills for agency PPC, SEO and client work that run on free connectors: audit accounts, mine search terms, check pacing, build keywords, find SEO wins, research competitors, adapt ad creative and write client reports."
+    }
+  ]
+}

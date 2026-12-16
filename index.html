@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude marketing skills · The agency week, on free tools</title>
+<meta name="description" content="Claude Code skills for agency PPC, SEO and client work: account audits, search terms, pacing, keywords, SEO quick wins, competitors, ad creative and client reports, on free connectors.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: oklch(0.97 0.008 150); --surface: oklch(1 0 0); --ink: oklch(0.23 0.03 160); --muted: oklch(0.5 0.02 160);
+    --faint: oklch(0.23 0.03 160 / 0.1); --accent: oklch(0.74 0.15 70); --accent-ink: oklch(0.5 0.13 60);
+    --on: oklch(0.74 0.15 155); --under: oklch(0.78 0.14 85); --over: oklch(0.7 0.17 28);
+    --band: oklch(0.945 0.01 150);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font: 400 17px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  a { color: inherit; }
+  .wrap { width: min(1200px, 100% - clamp(32px, 8vw, 128px)); margin: 0 auto; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 4px; }
+
+  nav { display: flex; align-items: center; gap: 14px; padding: 24px 0; }
+  nav img { width: 36px; height: 36px; }
+  nav b { font-weight: 600; }
+  nav .links { margin-left: auto; display: flex; gap: 24px; font-size: 15px; align-items: center; }
+  nav .links a { text-decoration: none; color: var(--muted); }
+  nav .links a:hover { color: var(--ink); }
+  nav .gh { padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--paper) !important; }
+
+  .hero { padding: clamp(40px, 9vh, 104px) 0 clamp(56px, 10vh, 112px); display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  h1 { font: 400 clamp(48px, 6.6vw, 100px)/0.98 Newsreader, Georgia, serif; letter-spacing: -0.035em; }
+  h1 em { color: var(--accent-ink); }
+  .hero p { margin-top: 26px; font-size: 20px; color: oklch(0.38 0.02 160); max-width: 38ch; }
+  .ctas { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; padding: 16px 24px; border-radius: 14px; font: 600 17px/1 "Hanken Grotesk", sans-serif; text-decoration: none; transition: transform 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn.dark { background: var(--ink); color: var(--paper); }
+  .btn.light { background: var(--surface); box-shadow: 0 0 0 1px var(--faint); }
+
+  /* Hero card: a Monday pacing check */
+  .pace { background: var(--ink); color: oklch(0.93 0.01 160); border-radius: 22px; padding: 22px 24px 24px; font-size: 15px; box-shadow: 0 30px 60px -30px oklch(0.23 0.03 160 / 0.55); transform: rotate(-0.8deg); }
+  .pace .bar { display: flex; justify-content: space-between; color: oklch(0.7 0.02 160); font-size: 12px; margin-bottom: 14px; }
+  .pace .row { display: grid; grid-template-columns: 1.4fr 1.8fr 48px 70px; gap: 12px; padding: 11px 0; border-top: 1px solid oklch(1 0 0 / 0.08); align-items: center; }
+  .pace .row.head { border-top: 0; color: oklch(0.7 0.02 160); font-size: 12px; padding-top: 0; }
+  .pace .who small { display: block; white-space: nowrap; color: oklch(0.7 0.02 160); font-size: 12px; }
+  .pace .track { position: relative; height: 8px; border-radius: 99px; background: oklch(1 0 0 / 0.1); }
+  .pace .fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; width: 0; transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pace .mark { position: absolute; top: -4px; bottom: -4px; left: 66.6%; width: 2px; background: oklch(1 0 0 / 0.55); }
+  .pace .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .pace .flag { font-size: 12px; font-weight: 600; text-align: right; }
+  .pace .note { margin-top: 14px; color: oklch(0.7 0.02 160); font-size: 12px; }
+
+  section { padding: clamp(56px, 10vh, 104px) 0; }
+  h2 { font: 400 clamp(36px, 4.4vw, 60px)/1.02 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 20ch; }
+  .lede { margin-top: 18px; font-size: 19px; color: oklch(0.38 0.02 160); max-width: 62ch; }
+
+  .skills { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .skill { background: var(--surface); border-radius: 18px; padding: 22px 22px 24px; text-decoration: none; display: grid; gap: 8px; align-content: start; box-shadow: 0 1px 2px oklch(0.2 0.03 160 / 0.05); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s; }
+  .skill:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -16px oklch(0.2 0.03 160 / 0.3); }
+  .skill .k { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  .skill b { font: 600 19px/1.2 "Hanken Grotesk", sans-serif; }
+  .skill p { font-size: 15px; color: oklch(0.42 0.02 160); }
+  .skill.start { grid-column: 1 / -1; background: var(--ink); color: var(--paper); grid-template-columns: 1fr 1.4fr; gap: 24px; align-items: center; padding: 28px 30px; }
+  .skill.start p { color: oklch(0.86 0.015 160); font-size: 17px; }
+  .skill.start .k { color: var(--accent); }
+  .skill.start b { font-size: 30px; }
+  .also { margin-top: 22px; font-size: 15px; color: var(--muted); max-width: 80ch; }
+
+  .week { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .day { background: var(--surface); border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px oklch(0.2 0.03 160 / 0.05); }
+  .day h3 { font: 400 30px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
+  .day .t { font-size: 13px; color: var(--muted); margin: 6px 0 16px; }
+  .day ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+  .day li { font-size: 15px; color: oklch(0.42 0.02 160); }
+  .day li code { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+
+  table.t { width: 100%; border-collapse: collapse; margin-top: 32px; font-size: 15px; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px oklch(0.2 0.03 160 / 0.05); }
+  table.t th, table.t td { text-align: left; padding: 14px 18px; border-top: 1px solid var(--faint); vertical-align: top; }
+  table.t th { font-size: 13px; font-weight: 600; color: var(--muted); border-top: 0; }
+  table.t td:first-child { font-weight: 600; width: 24%; }
+  table.t code { color: var(--muted); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: oklch(0.74 0.15 155 / 0.16); color: oklch(0.42 0.1 155); white-space: nowrap; }
+  .pill.warn { background: oklch(0.78 0.14 85 / 0.2); color: oklch(0.45 0.1 70); }
+
+  pre { background: var(--surface); border-radius: 16px; padding: 20px 22px; overflow-x: auto; font-size: 14px; line-height: 1.7; box-shadow: 0 0 0 1px var(--faint); }
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; }
+  .install h3 { font-size: 17px; margin-bottom: 10px; }
+  footer { padding: 48px 0 72px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--faint); }
+
+  @media (max-width: 920px) { .hero, .install { grid-template-columns: 1fr; } .skills, .week { grid-template-columns: 1fr 1fr; } table.t td:first-child { width: auto; } .skill.start { grid-template-columns: 1fr; } .pace { transform: none; } nav .links a:not(.gh) { display: none; } }
+  @media (max-width: 560px) { .skills, .week { grid-template-columns: 1fr; } table.t th, table.t td { padding: 12px; } .skill.start { grid-column: auto; } .pace { font-size: 13px; padding: 18px; } .pace .row { grid-template-columns: 1.2fr 1.4fr 44px 64px; gap: 8px; } .t-wide { display: block; overflow-x: auto; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <img src="assets/logo.svg" alt="">
+    <b>Claude marketing skills</b>
+    <div class="links">
+      <a href="#skills">Skills</a>
+      <a href="#week">The week</a>
+      <a href="#connectors">Connectors</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/ChristianCato/claude-marketing-skills">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>The agency week, on <em>free</em> tools.</h1>
+      <p>Claude Code skills for PPC, SEO and client work. Pacing on Monday, search terms and audits midweek, the client report on Friday. Claude reads the accounts and drafts the changes; a person says yes.</p>
+      <div class="ctas">
+        <a class="btn dark" href="#install">Install</a>
+        <a class="btn light" href="https://github.com/ChristianCato/claude-marketing-skills/blob/main/PLAYBOOK.md">Read the playbook</a>
+      </div>
+    </div>
+    <div class="pace" role="img" aria-label="A Monday pacing check for three made-up clients on day 20 of 30: Northline Google at 72 per cent, underspending; Northline Meta at 101 per cent, on track; Brightcare Google at 128 per cent, overspending.">
+      <div class="bar"><span>mkt-pacing</span><span>Day 20 of 30 · data to yesterday</span></div>
+      <div class="row head"><span>Client</span><span>Spend so far</span><span class="pct">Pace</span><span class="flag">Flag</span></div>
+      <div id="pace-rows"></div>
+      <div class="note">The line marks where spend should be by today. Made-up clients.</div>
+    </div>
+  </header>
+</div>
+
+<section id="skills" style="background: var(--band)">
+  <div class="wrap">
+    <h2>Nine skills for the jobs that come round every week.</h2>
+    <p class="lede">Each one says what it needs, reads it from a connector or asks for the export, works through the same checks every time and ends with what's drafted and waiting for a yes. Money is in the account's currency, with the dates on every number.</p>
+    <div class="skills" id="skill-grid"></div>
+    <p class="also">Where another skill already does the job, these hand over to it: <code>marketing:campaign-plan</code> for plans, <code>marketing:seo-audit</code> for technical SEO, <code>marketing:competitive-brief</code> for a written brief, and <a href="https://github.com/ChristianCato/claude-ppc-skills">claude-ppc-skills</a> for recruitment landing pages, apply flows and tracking after the click.</p>
+  </div>
+</section>
+
+<section id="week">
+  <div class="wrap">
+    <h2>How a week fits together.</h2>
+    <p class="lede">Money first, then improvements, then the client hears about it. The monthly jobs slot in around the weekly ones. The full version, with onboarding a new client, is in the playbook.</p>
+    <div class="week">
+      <div class="day"><h3>Monday</h3><p class="t">Money first · 30 minutes</p><ul>
+        <li><code>mkt-pacing</code>Every client against budget, and the daily budget that lands each one on target.</li>
+        <li><code>mkt-search-terms</code>Last week's searches: the waste by theme and the negatives to add.</li></ul></div>
+      <div class="day"><h3>Midweek</h3><p class="t">Improve</p><ul>
+        <li><code>mkt-account-audit</code>When CPA moves or an account hasn't had a look in a while.</li>
+        <li><code>mkt-keywords</code>New campaigns, products and locations.</li>
+        <li><code>mkt-ad-creative</code>The client's video as a Reel, a feed post and a 15-second cut.</li></ul></div>
+      <div class="day"><h3>Friday</h3><p class="t">Tell the client · 20 minutes each</p><ul>
+        <li><code>mkt-client-report</code>On target or not, what changed and why, what was done, what's next.</li></ul></div>
+      <div class="day"><h3>Monthly</h3><p class="t">Step back</p><ul>
+        <li><code>mkt-competitors</code>Who's bidding, what they offer, what to test.</li>
+        <li><code>mkt-seo-wins</code>Page-two queries, weak titles and the paid terms you already rank for.</li>
+        <li><code>mkt-client-report</code>The monthly review against target and last year.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="connectors" style="background: var(--band)">
+  <div class="wrap">
+    <h2>All free. Read-only where it can be.</h2>
+    <p class="lede">The setup commands, costs and what each tool can change are in the connector guide. When a connector isn't set up yet, each skill asks for the export instead, so nothing waits on setup.</p>
+    <table class="t t-wide">
+      <thead><tr><th>Tool</th><th>Used for</th><th>Cost</th><th>Can it change things?</th></tr></thead>
+      <tbody>
+        <tr><td>Google Ads MCP</td><td>Accounts, search terms, auction insights, spend. Google's own server.</td><td>Free</td><td><span class="pill warn">Some</span> Negatives, labels, assets. The guide's setup switches them off</td></tr>
+        <tr><td>Google Analytics MCP</td><td>Sessions, key events and revenue by channel. Google's own server.</td><td>Free</td><td><span class="pill">No</span></td></tr>
+        <tr><td>Search Console MCP</td><td>Queries, pages, positions and indexing. Community server, MIT licence.</td><td>Free</td><td><span class="pill">No</span> by default</td></tr>
+        <tr><td>Exa</td><td>Competitors' pages, offers, reviews and news.</td><td>Free, $10 credit a month</td><td><span class="pill">No</span></td></tr>
+        <tr><td>FFmpeg</td><td>Resizing, trimming and captioning ad video and images.</td><td>Free</td><td><span class="pill">No</span> Local files only</td></tr>
+        <tr><td>HyperFrames</td><td>Short motion ads made from HTML, rendered locally.</td><td>Free</td><td><span class="pill">No</span> Local files only</td></tr>
+        <tr><td>Already connected</td><td>Meta Ads, Windsor.ai, Specwell, SearchTheTrend, Canva, Adobe, Google Drive.</td><td>Team's accounts</td><td><span class="pill warn">Some</span> Meta Ads can change campaigns and budgets; the skills only draft</td></tr>
+      </tbody>
+    </table>
+    <p class="also"><a href="https://github.com/ChristianCato/claude-marketing-skills/blob/main/CONNECTORS.md">Open the connector guide →</a></p>
+  </div>
+</section>
+
+<section id="day">
+  <div class="wrap">
+    <h2>Ask in your own words.</h2>
+    <p class="lede">You don't have to name the skills; Claude picks them when a request fits. Or start with <code>/mkt-start</code> and describe the problem.</p>
+    <table class="t">
+      <thead><tr><th>When</th><th>Ask Claude</th><th>Runs</th></tr></thead>
+      <tbody>
+        <tr><td>Monday morning</td><td>"/mkt-pacing for all clients, data to yesterday."</td><td><code>mkt-pacing</code></td></tr>
+        <tr><td>Broad match feels expensive</td><td>"Search terms for the last 30 days on Brightcare. Find the waste."</td><td><code>mkt-search-terms</code></td></tr>
+        <tr><td>CPA has crept up</td><td>"Audit the Brightcare Google Ads account against a £45 CPA."</td><td><code>mkt-account-audit</code></td></tr>
+        <tr><td>New campaign or location</td><td>"Build keywords for boiler servicing in Leeds and Bradford."</td><td><code>mkt-keywords</code></td></tr>
+        <tr><td>Client sends a landscape video</td><td>"Make Reels, feed and square versions, 15 seconds, captioned."</td><td><code>mkt-ad-creative</code></td></tr>
+        <tr><td>Pitch or onboarding</td><td>"What are their competitors running on Meta and Google?"</td><td><code>mkt-competitors</code></td></tr>
+        <tr><td>Paying for brand terms</td><td>"Which paid terms do we already rank first for?"</td><td><code>mkt-seo-wins</code></td></tr>
+        <tr><td>Friday</td><td>"Weekly update for Northline against target."</td><td><code>mkt-client-report</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="install" style="background: var(--band)">
+  <div class="wrap">
+    <h2>Install</h2>
+    <div class="install">
+      <div><h3>As a plugin, inside Claude Code</h3><pre><code>/plugin marketplace add ChristianCato/claude-marketing-skills
+/plugin install marketing-skills@claude-marketing-skills</code></pre></div>
+      <div><h3>By hand, for every project</h3><pre><code>git clone https://github.com/ChristianCato/claude-marketing-skills
+cp -r claude-marketing-skills/skills/* ~/.claude/skills/</code></pre></div>
+    </div>
+    <p class="lede">Restart Claude Code after installing, then run <code>/mkt-start</code> or ask in your own words.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>Made by <a href="https://github.com/ChristianCato">Christian Cato</a>. MIT licence. Tools and prices checked December 2026; they change, so follow the links before relying on a detail. Also: <a href="https://github.com/ChristianCato/claude-ppc-skills">claude-ppc-skills</a>, <a href="https://github.com/ChristianCato/claude-ui-skills">claude-ui-skills</a>, <a href="https://github.com/ChristianCato/claude-security-skills">claude-security-skills</a> and <a href="https://github.com/ChristianCato/claude-qa-skills">claude-qa-skills</a>.</footer>
+</div>
+
+<script>
+  // ponytail: two small data arrays and plain DOM.
+  const SKILLS = [
+    ['start', 'Start here', 'Works out the job, checks which connectors are live and which exports are missing, and runs the right skills in order.'],
+    ['account-audit', 'PPC', 'Google Ads and Meta inside the platform: conversions, bidding against volume, budgets, structure, Quality Score, PMax. Scored out of 100.'],
+    ['search-terms', 'PPC', 'Wasted spend grouped by theme and costed, negatives at the right level and match type, converting terms to add.'],
+    ['pacing', 'PPC', 'Spend against budget per client and platform, the month-end projection, and the daily budget that lands it on target.'],
+    ['keywords', 'PPC and SEO', 'Keyword lists from search terms, Search Console, Keyword Planner and Trends, grouped by intent and ready for Specwell.'],
+    ['seo-wins', 'SEO', 'Page-two queries, low click rates, pages competing for one query, drops, and where paid and organic overlap.'],
+    ['competitors', 'Research', 'Auction insights, the Meta Ad Library, Google\'s Transparency Center and Exa: who\'s bidding, what they offer, what to test.'],
+    ['ad-creative', 'Creative', 'Tested FFmpeg commands for every aspect ratio, cut-downs, captions, loudness and export, checked against Specwell specs.'],
+    ['client-report', 'Clients', 'On target or not in five lines, then what changed and why, what was done and what\'s next.'],
+  ];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('skill-grid').innerHTML = SKILLS.map(([k, area, text], i) =>
+    `<a class="skill${i ? '' : ' start'}" href="https://github.com/ChristianCato/claude-marketing-skills/blob/main/skills/mkt-${k}/SKILL.md"><div><span class="k"><span>${area}</span>${i ? `<span>${String(i).padStart(2, '0')}</span>` : ''}</span><b>mkt-${k}</b></div><p>${esc(text)}</p></a>`).join('');
+
+  // Hero card: bars fill to each client's spend; the line is target to date (day 20 of 30)
+  const PACE = [
+    ['Northline', 'Google · £12,000', 72, 'Under', 'var(--under)'],
+    ['Northline', 'Meta · £4,000', 101, 'On track', 'var(--on)'],
+    ['Brightcare', 'Google · £6,000', 128, 'Over', 'var(--over)'],
+  ];
+  const TARGET = 2 / 3; // share of the month gone
+  document.getElementById('pace-rows').innerHTML = PACE.map(([c, p, pct, flag, col]) =>
+    `<div class="row"><span class="who">${c}<small>${p}</small></span><span class="track"><span class="fill" data-w="${Math.min(pct / 100 * TARGET * 100, 100)}" style="background:${col}"></span><span class="mark"></span></span><span class="pct">${pct}%</span><span class="flag" style="color:${col}">${flag}</span></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.querySelectorAll('.pace .fill').forEach(f => f.style.width = f.dataset.w + '%')));
+</script>
+</body>
+</html>
